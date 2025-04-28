@@ -42,6 +42,7 @@ func (ss *ScannerServer) GetJobPostings(request *scanner_grpc.ScanComplete, send
 				Site:           jobPosting.JobPostingId.Site,
 				PostingId:      jobPosting.JobPostingId.PostingId,
 				Title:          jobPosting.MainContent.Title,
+				MainTask:       jobPosting.MainContent.MainTask,
 				Qualifications: jobPosting.MainContent.Qualifications,
 				Preferred:      jobPosting.MainContent.Preferred,
 				RequiredSkill:  requiredSkills,

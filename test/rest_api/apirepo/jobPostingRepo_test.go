@@ -158,8 +158,8 @@ func TestJobPostingRepo(t *testing.T) {
 		}
 
 		testCases := []TestCountCase{ //first in last out, 먼저 저장된 데이터가 나중에 나옴
-			{"Exclude FromPreferred", NewQueryReqBuilder().AddSkillNames("go").Build(), 4},
-			{"Skill has \"OR\" conditions(For example: Different name, same skill)", NewQueryReqBuilder().AddSkillNames("go", "golang").Build(), 5},
+			{"Include FromPreferred", NewQueryReqBuilder().AddSkillNames("go").Build(), 6}, //제외하였던 FromPreferred를 포함하도록 수정
+			{"Skill has \"OR\" conditions(For example: Different name, same skill)", NewQueryReqBuilder().AddSkillNames("go", "golang").Build(), 7},
 			{"Skill has \"AND\" conditions", NewQueryReqBuilder().AddSkillNames("c++").AddSkillNames("go", "golang").Build(), 2},
 			{"Category has \"OR\" conditions", NewQueryReqBuilder().AddCategory("jumpit", "backend").AddCategory("jumpit", "frontend").AddCategory("jumpit", "devops").Build(), 4},
 			{"Category: same name, different site", NewQueryReqBuilder().AddCategory("jumpit", "pm").Build(), 2},

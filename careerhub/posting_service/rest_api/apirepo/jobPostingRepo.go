@@ -95,7 +95,7 @@ func createFilter(query *restapi_grpc.QueryReq) bson.M {
 				jobposting.RequiredSkillField: bson.M{
 					"$elemMatch": bson.M{
 						jobposting.SkillNameField: bson.M{"$in": skillName.Or},
-						jobposting.SkillFromField: bson.M{"$in": []jobposting.SkillFrom{jobposting.Origin, jobposting.FromTitle, jobposting.FromMainTask, jobposting.FromQualifications}},
+						jobposting.SkillFromField: bson.M{"$in": []jobposting.SkillFrom{jobposting.Origin, jobposting.FromTitle, jobposting.FromMainTask, jobposting.FromQualifications, jobposting.FromPreferred}},
 					},
 				},
 			}

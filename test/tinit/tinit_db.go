@@ -21,7 +21,7 @@ func InitDB(t *testing.T) *mongo.Database {
 	envVars, err := vars.Variables()
 	checkError(t, err)
 
-	db, err := mongocfg.NewDatabase(envVars.MongoUri, envVars.DbName, envVars.DBUser)
+	db, err := mongocfg.NewDatabase(envVars.MongoUri, envVars.DbName, envVars.DBUser, envVars.MongoAuthMechanism, envVars.MongoAuthSource)
 	checkError(t, err)
 
 	initCollection(t, db, &jobposting.JobPostingInfo{})

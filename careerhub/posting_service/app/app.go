@@ -35,10 +35,10 @@ func Run(ctx context.Context) {
 	envVars, err := vars.Variables()
 	checkErr(ctx, err)
 
-	db, err := mongocfg.NewDatabase(envVars.MongoUri, envVars.DbName, envVars.DBUser)
+	db, err := mongocfg.NewDatabase(envVars.MongoUri, envVars.DbName, envVars.DBUser, envVars.MongoAuthMechanism, envVars.MongoAuthSource)
 	checkErr(ctx, err)
 
-	err = mongocfg.InitCollections(db, &jobposting.JobPostingInfo{}, &company.Company{}, &skill.Skill{}, &skill.SkillName{}, &category.Category{}, &site.Site{})
+	_, err = mongocfg.InitCollections(db, &jobposting.JobPostingInfo{}, &company.Company{}, &skill.Skill{}, &skill.SkillName{}, &category.Category{}, &site.Site{})
 	checkErr(ctx, err)
 
 	runErr := make(chan error)

@@ -12,6 +12,9 @@ type DBUser struct {
 }
 
 type Vars struct {
+	MongoAuthMechanism *string
+	MongoAuthSource    *string
+
 	MongoUri          string
 	DbName            string
 	DBUser            *DBUser
@@ -38,6 +41,8 @@ func Variables() (*Vars, error) {
 	if err != nil {
 		return nil, err
 	}
+	mongoAuthMechanism := getFromEnvPtr("MONGO_AUTH_MECHANISM")
+	mongoAuthSource := getFromEnvPtr("MONGO_AUTH_SOURCE")
 
 	dbUsername := getFromEnvPtr("DB_USERNAME")
 	dbPassword := getFromEnvPtr("DB_PASSWORD")
@@ -96,13 +101,15 @@ func Variables() (*Vars, error) {
 	}
 
 	return &Vars{
-		MongoUri:          mongoUri,
-		DBUser:            dbUser,
-		DbName:            dbName,
-		ProviderGrpcPort:  int(grpcPortInt),
-		ScannerGrpcPort:   int(scannerGrpcPortInt),
-		RestApiGrpcPort:   int(restApiGrpcPortInt),
-		SuggesterGrpcPort: int(suggesterGrpcPortInt),
+		MongoAuthMechanism: mongoAuthMechanism,
+		MongoAuthSource:    mongoAuthSource,
+		MongoUri:           mongoUri,
+		DBUser:             dbUser,
+		DbName:             dbName,
+		ProviderGrpcPort:   int(grpcPortInt),
+		ScannerGrpcPort:    int(scannerGrpcPortInt),
+		RestApiGrpcPort:    int(restApiGrpcPortInt),
+		SuggesterGrpcPort:  int(suggesterGrpcPortInt),
 	}, nil
 }
 

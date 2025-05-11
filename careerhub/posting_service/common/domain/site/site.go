@@ -3,10 +3,9 @@ package site
 import (
 	"fmt"
 
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 const (
@@ -15,9 +14,9 @@ const (
 )
 
 type Site struct {
-	ID               primitive.ObjectID `bson:"_id,omitempty"`
-	SiteName         string             `bson:"siteName"`
-	PostingUrlFormat string             `bson:"postingUrlFormat"`
+	ID               bson.ObjectID `bson:"_id,omitempty"`
+	SiteName         string        `bson:"siteName"`
+	PostingUrlFormat string        `bson:"postingUrlFormat"`
 }
 
 func (*Site) Collection() string {

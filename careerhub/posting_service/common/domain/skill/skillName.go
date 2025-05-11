@@ -4,10 +4,9 @@ import (
 	"fmt"
 	"time"
 
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 const (
@@ -17,11 +16,11 @@ const (
 )
 
 type SkillName struct {
-	ID             primitive.ObjectID `bson:"_id,omitempty"`
-	Name           string             `bson:"name"`
-	InsertedAt     time.Time          `bson:"insertedAt"`
-	UpdatedAt      time.Time          `bson:"updatedAt"`
-	IsScanComplete bool               `bson:"isScanComplete"`
+	ID             bson.ObjectID `bson:"_id,omitempty"`
+	Name           string        `bson:"name"`
+	InsertedAt     time.Time     `bson:"insertedAt"`
+	UpdatedAt      time.Time     `bson:"updatedAt"`
+	IsScanComplete bool          `bson:"isScanComplete"`
 }
 
 func (*SkillName) Collection() string {

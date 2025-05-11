@@ -8,10 +8,9 @@ import (
 
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/company"
 	"github.com/jae2274/goutils/llog"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 type CompanyRepo struct {
@@ -24,9 +23,9 @@ func NewCompanyRepo(db *mongo.Database) *CompanyRepo {
 	}
 }
 
-func (cRepo *CompanyRepo) FindIDByName(ctx context.Context, companyName string) (*primitive.ObjectID, error) {
+func (cRepo *CompanyRepo) FindIDByName(ctx context.Context, companyName string) (*bson.ObjectID, error) {
 	var result struct {
-		ID primitive.ObjectID `bson:"_id"`
+		ID bson.ObjectID `bson:"_id"`
 	}
 
 	opts := options.FindOne().SetProjection(bson.D{{Key: company.IdField, Value: 1}})
@@ -79,7 +78,7 @@ func (cRepo *CompanyRepo) IsExisted(ctx context.Context, site, companyId string)
 	return count > 0, nil
 }
 
-func (cRepo *CompanyRepo) AppendSiteCompany(ctx context.Context, companyId primitive.ObjectID, siteCompany *company.SiteCompany) (bool, error) {
+func (cRepo *CompanyRepo) AppendSiteCompany(ctx context.Context, companyId bson.ObjectID, siteCompany *company.SiteCompany) (bool, error) {
 	now := time.Now()
 	siteCompany.InsertedAt = now
 	siteCompany.UpdatedAt = now

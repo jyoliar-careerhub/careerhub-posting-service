@@ -5,10 +5,9 @@ import (
 	"time"
 
 	"github.com/jae2274/goutils/enum"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 const (
@@ -72,25 +71,25 @@ type JobPostingId struct {
 }
 
 type JobPostingInfo struct {
-	ID             primitive.ObjectID `bson:"_id,omitempty"`
-	JobPostingId   JobPostingId       `bson:"jobPostingId"`
-	Status         Status             `bson:"status"`
-	CompanyId      string             `bson:"companyId"`
-	CompanyName    string             `bson:"companyName"`
-	JobCategory    []string           `bson:"jobCategory"`
-	ImageUrl       *string            `bson:"imageUrl"`
-	CompanyImages  []string           `bson:"companyImages"`
-	MainContent    MainContent        `bson:"mainContent"`
-	RequiredSkill  []RequiredSkill    `bson:"requiredSkill"`
-	Tags           []string           `bson:"tags"`
-	RequiredCareer Career             `bson:"requiredCareer"`
-	PublishedAt    *time.Time         `bson:"publishedAt,omitempty"`
-	ClosedAt       *time.Time         `bson:"closedAt,omitempty"`
-	Address        []string           `bson:"address"`
-	CreatedAt      time.Time          `bson:"createdAt"`
-	InsertedAt     time.Time          `bson:"insertedAt,omitempty"`
-	UpdatedAt      time.Time          `bson:"updatedAt,omitempty"`
-	IsScanComplete bool               `bson:"isScanComplete"`
+	ID             bson.ObjectID   `bson:"_id,omitempty"`
+	JobPostingId   JobPostingId    `bson:"jobPostingId"`
+	Status         Status          `bson:"status"`
+	CompanyId      string          `bson:"companyId"`
+	CompanyName    string          `bson:"companyName"`
+	JobCategory    []string        `bson:"jobCategory"`
+	ImageUrl       *string         `bson:"imageUrl"`
+	CompanyImages  []string        `bson:"companyImages"`
+	MainContent    MainContent     `bson:"mainContent"`
+	RequiredSkill  []RequiredSkill `bson:"requiredSkill"`
+	Tags           []string        `bson:"tags"`
+	RequiredCareer Career          `bson:"requiredCareer"`
+	PublishedAt    *time.Time      `bson:"publishedAt,omitempty"`
+	ClosedAt       *time.Time      `bson:"closedAt,omitempty"`
+	Address        []string        `bson:"address"`
+	CreatedAt      time.Time       `bson:"createdAt"`
+	InsertedAt     time.Time       `bson:"insertedAt,omitempty"`
+	UpdatedAt      time.Time       `bson:"updatedAt,omitempty"`
+	IsScanComplete bool            `bson:"isScanComplete"`
 }
 
 type MainContent struct {

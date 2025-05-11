@@ -13,8 +13,8 @@ import (
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/skill"
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/mongocfg"
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/vars"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 func InitDB(t *testing.T) *mongo.Database {
@@ -46,7 +46,7 @@ func createIndexes(t *testing.T, col *mongo.Collection, indexModels map[string]*
 		if indexModel.Options == nil {
 			indexModel.Options = options.Index()
 		}
-		indexModel.Options.Name = &indexName
+		indexModel.Options.SetName(indexName)
 
 		_, err := col.Indexes().CreateOne(context.TODO(), *indexModel, nil)
 		checkError(t, err)

@@ -4,8 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 type MongoDBModel interface {
@@ -105,20 +106,25 @@ func isEqualIndex(indexName string, indexSpec bson.M, indexModel *mongo.IndexMod
 		return fmt.Errorf("%s. keys is not bson.D", indexName)
 	}
 
-	specKey, ok := indexSpec["key"].(bson.M)
+	specKey, ok := indexSpec["key"].(bson.D)
 
 	if !ok {
-		return fmt.Errorf("%s. key is not bson.M", indexName)
+		return fmt.Errorf("%s. key is not bson.D", indexName)
 	}
 
 	if len(modelKey) != len(specKey) {
 		return fmt.Errorf("%s. key length is not equal. len(modelKey): %d, len(specKey): %d", indexName, len(modelKey), len(specKey))
 	}
 
+	specKeyMap := make(map[string]interface{})
+	for _, specKeyElem := range specKey {
+		specKeyMap[specKeyElem.Key] = specKeyElem.Value
+	}
+
 	for _, modelKeyElem := range modelKey {
 		var specValue int
 
-		switch v := specKey[modelKeyElem.Key].(type) {
+		switch v := specKeyMap[modelKeyElem.Key].(type) {
 		case int32:
 			specValue = int(v)
 		case int:
@@ -135,9 +141,17 @@ func isEqualIndex(indexName string, indexSpec bson.M, indexModel *mongo.IndexMod
 	}
 
 	modelUnique, existedModelUnique := false, false
-	if indexModel.Options != nil && indexModel.Options.Unique != nil {
-		existedModelUnique = *indexModel.Options.Unique
-		modelUnique = *indexModel.Options.Unique
+
+	opts := &options.IndexOptions{}
+	for _, optFunc := range indexModel.Options.List() {
+		if err := optFunc(opts); err != nil {
+			return err
+		}
+	}
+
+	if opts.Unique != nil {
+		existedModelUnique = *opts.Unique
+		modelUnique = *opts.Unique
 	}
 
 	specUnique, existedSpecUnique := false, false

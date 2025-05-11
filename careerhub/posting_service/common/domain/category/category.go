@@ -4,10 +4,9 @@ import (
 	"fmt"
 	"time"
 
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 const (
@@ -18,12 +17,12 @@ const (
 )
 
 type Category struct {
-	ID         primitive.ObjectID `bson:"_id,omitempty"`
-	Site       string             `bson:"site"`
-	Name       string             `bson:"name"`
-	Priority   int                `bson:"priority"` //값이 클수록 노출 우선순위가 높음
-	InsertedAt time.Time          `bson:"insertedAt"`
-	UpdatedAt  time.Time          `bson:"updatedAt"`
+	ID         bson.ObjectID `bson:"_id,omitempty"`
+	Site       string        `bson:"site"`
+	Name       string        `bson:"name"`
+	Priority   int           `bson:"priority"` //값이 클수록 노출 우선순위가 높음
+	InsertedAt time.Time     `bson:"insertedAt"`
+	UpdatedAt  time.Time     `bson:"updatedAt"`
 }
 
 func (*Category) Collection() string {

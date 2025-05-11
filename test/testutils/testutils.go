@@ -5,12 +5,12 @@ import (
 
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/jobposting"
 	"github.com/jae2274/goutils/ptr"
-	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
 func SetIgnoreJobPostingFields(jobPostings []*jobposting.JobPostingInfo) {
 	for _, jobPosting := range jobPostings {
-		jobPosting.ID = primitive.ObjectID{} // ignore ID
+		jobPosting.ID = bson.ObjectID{} // ignore ID
 		jobPosting.InsertedAt = time.Unix(jobPosting.CreatedAt.Unix(), 0)
 		jobPosting.UpdatedAt = time.Unix(jobPosting.CreatedAt.Unix(), 0)
 		jobPosting.CreatedAt = time.Unix(jobPosting.CreatedAt.Unix(), 0)

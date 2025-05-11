@@ -7,9 +7,9 @@ import (
 
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/vars"
 	"github.com/jae2274/goutils/terr"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 func NewDatabase(uri string, dbName string, dbUser *vars.DBUser) (*mongo.Database, error) {
@@ -34,7 +34,7 @@ func NewDatabase(uri string, dbName string, dbUser *vars.DBUser) (*mongo.Databas
 		clientOptions = clientOptions.SetAuth(credential)
 	}
 
-	client, err := mongo.Connect(ctx, clientOptions)
+	client, err := mongo.Connect(clientOptions)
 
 	if err != nil {
 		return nil, terr.Wrap(err)

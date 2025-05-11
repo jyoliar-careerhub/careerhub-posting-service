@@ -5,9 +5,9 @@ import (
 	"time"
 
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/skill"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 type SkillRepo struct {
@@ -20,9 +20,9 @@ func NewSkillRepo(db *mongo.Database) *SkillRepo {
 	}
 }
 
-// func (cRepo *SkillRepo) FindIDByName(ctx context.Context, skillName string) (*primitive.ObjectID, error) {
+// func (cRepo *SkillRepo) FindIDByName(ctx context.Context, skillName string) (*bson.ObjectID, error) {
 // 	var result struct {
-// 		ID primitive.ObjectID `bson:"_id"`
+// 		ID bson.ObjectID `bson:"_id"`
 // 	}
 
 // 	opts := options.FindOne().SetProjection(bson.D{{Key: skill.Skill_IdField, Value: 1}})
@@ -64,7 +64,7 @@ func (cRepo *SkillRepo) SaveSkills(ctx context.Context, skillNames []string) err
 	return nil
 }
 
-// func (cRepo *SkillRepo) AppendSiteSkill(ctx context.Context, skillId primitive.ObjectID, skillName *skill.SkillName) (bool, error) {
+// func (cRepo *SkillRepo) AppendSiteSkill(ctx context.Context, skillId bson.ObjectID, skillName *skill.SkillName) (bool, error) {
 // 	now := time.Now()
 // 	skillName.InsertedAt = now
 // 	skillName.UpdatedAt = now

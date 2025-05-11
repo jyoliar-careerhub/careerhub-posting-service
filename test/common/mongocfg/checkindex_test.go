@@ -9,9 +9,9 @@ import (
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/mongocfg"
 	"github.com/jae2274/careerhub-posting-service/test/tinit"
 	"github.com/stretchr/testify/require"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 func TestCheckIndex(t *testing.T) {
@@ -28,11 +28,13 @@ func TestCheckIndex(t *testing.T) {
 				{Key: "match_id", Value: 1},
 				{Key: "puuid", Value: 1},
 			},
+			Options: options.Index(),
 		},
 		"info_game_datetime_1": {
 			Keys: bson.D{
 				{Key: "info.game_datetime", Value: 1},
 			},
+			Options: options.Index(),
 		},
 	}
 
@@ -40,23 +42,31 @@ func TestCheckIndex(t *testing.T) {
 		indexes := []bson.M{
 			{
 				"v":    2,
-				"key":  bson.M{"_id": 1},
+				"key":  bson.D{{Key: "_id", Value: 1}},
 				"name": "_id_",
 			},
 			{
-				"v":      2,
-				"key":    bson.M{"match_id": 1, "placement": 1},
+				"v": 2,
+				"key": bson.D{
+					{Key: "match_id", Value: 1},
+					{Key: "placement", Value: 1},
+				},
 				"name":   "match_id_1_placement_1",
 				"unique": true,
 			},
 			{
-				"v":    2,
-				"key":  bson.M{"match_id": 1, "puuid": 1},
+				"v": 2,
+				"key": bson.D{
+					{Key: "match_id", Value: 1},
+					{Key: "puuid", Value: 1},
+				},
 				"name": "match_id_1_puuid_1",
 			},
 			{
-				"v":    2,
-				"key":  bson.M{"info.game_datetime": 1},
+				"v": 2,
+				"key": bson.D{
+					{Key: "info.game_datetime", Value: 1},
+				},
 				"name": "info_game_datetime_1",
 			},
 		}

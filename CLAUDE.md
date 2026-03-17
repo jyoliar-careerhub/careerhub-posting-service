@@ -1,0 +1,75 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## 프로젝트 개요
+
+CareerHub Posting Service — 채용공고 데이터를 관리하는 Go 마이크로서비스. MongoDB를 저장소로 사용하며, 4개의 gRPC 서버를 동시에 실행한다.
+
+## 빌드 및 실행 명령어
+
+```bash
+make build          # 바이너리 빌드 (./myapp)
+make run            # 빌드 후 실행 (test.env 환경변수 사용)
+make test           # 전체 테스트 실행 (./test/... 대상, -p 1 직렬 실행)
+make proto          # .proto 파일로부터 Go 코드 생성
+make image_build    # Docker 이미지 빌드
+```
+
+단일 테스트 실행:
+```bash
+env $(cat test.env | xargs) go test -timeout 60s ./test/경로/...
+```
+
+테스트 실행 전 로컬 MongoDB가 `mongodb://localhost:27018`에 실행 중이어야 한다.
+
+## 아키텍처
+
+### 진입점 및 서비스 구조
+
+`careerhub/posting_service/main.go` → `app/app.go`에서 4개의 gRPC 서버를 고루틴으로 동시 실행:
+
+| 서비스 | 패키지 | 기본 포트 | 역할 |
+|--------|--------|-----------|------|
+| Provider | `provider_grpc/` | 50051 | 채용공고/회사/스킬/카테고리 등록 및 관리 |
+| Scanner | `scanner_grpc/` | 50052 | 미완료 공고 조회, 스킬 스캔 결과 저장 |
+| REST API | `rest_api/` | 50053 | 클라이언트용 검색/필터 쿼리 |
+| Suggester | `suggester/` | 50054 | 시간 범위 기반 공고 추천 |
+
+### 각 gRPC 서비스 내부 구조
+
+각 서비스는 동일한 레이어 패턴을 따른다:
+- `*_grpc/` 또는 최상위: gRPC 서버 초기화 및 proto 정의
+- `gServer/` 또는 `*_server/`: gRPC 핸들러 구현
+- `rpcService/` 또는 비즈니스 로직 레이어: 서비스 로직
+- `rpcRepo/` 또는 `repo/`, `apirepo/`: MongoDB 데이터 접근
+
+### 공통 모듈 (`common/`)
+
+- `vars/` — 환경변수 로딩 (`MONGO_URI`, `DB_NAME`, 각 gRPC 포트, 인증 정보)
+- `mongocfg/` — MongoDB 연결 및 컬렉션 초기화. 시작 시 `CheckIndexViaCollection`으로 인덱스 정합성 검증
+- `domain/` — 도메인 모델 (각 하위 패키지: `jobposting`, `company`, `skill`, `category`, `site`). 모든 모델은 `MongoDBModel` 인터페이스 구현 (`Collection()`, `IndexModels()`)
+
+### 주요 도메인 모델
+
+- **JobPostingInfo**: 핵심 엔티티. `JobPostingId(site+postingId)`로 유니크 식별. 상태값은 `HIRING`/`CLOSED`. `RequiredSkill`에 스킬 출처(`SkillFrom`) 추적
+- **Skill/SkillName**: 기술 스택 매핑 및 이름 변형 관리
+
+## 핵심 패턴
+
+- **에러 처리**: `terr.Wrap(err)`로 에러 컨텍스트 추가 (goutils 패키지)
+- **미들웨어**: TraceID 전파 + 에러 로깅 (Unary/Stream 양쪽 적용, `utils/mwutils.go`)
+- **MongoDB Upsert 패턴**: 채용공고 등록 시 insert-or-update 방식
+- **인덱스 검증**: 앱 시작 시 도메인 모델이 정의한 인덱스와 실제 DB 인덱스 정합성 확인
+
+## 환경변수
+
+`test.env` 참조. 선택적 인증 변수: `MONGO_AUTH_MECHANISM`, `MONGO_AUTH_SOURCE`, `DB_USERNAME`, `DB_PASSWORD`.
+
+## 테스트
+
+- `test/` 디렉토리에 통합 테스트 위치
+- `test/tinit/`: 테스트용 앱 초기화 헬퍼 (`RunTestApp(t)`)
+- `test/testutils/`: 도메인 객체 팩토리
+- testify 프레임워크 사용 (assert, require)
+- 테스트마다 DB 리셋 후 gRPC 클라이언트로 검증

@@ -1,0 +1,10 @@
+name: Build and Push to ECR
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    uses: jae2274/.github/.github/workflows/build-and-push-ecr.yaml@main

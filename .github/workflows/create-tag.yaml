@@ -8,3 +8,6 @@ on:
 jobs:
   build:
     uses: jyoliar-careerhub/.github/.github/workflows/build-and-push-ecr.yaml@main
+    with:
+      aws-account-id: "986069063944"
+      aws-region: ap-northeast-2

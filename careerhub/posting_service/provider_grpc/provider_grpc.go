@@ -2,7 +2,6 @@ package providergrpc
 
 import (
 	"context"
-	"fmt"
 	"net"
 
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/provider_grpc/gServer"
@@ -16,8 +15,7 @@ import (
 	"google.golang.org/grpc"
 )
 
-func Run(ctx context.Context, grpcPort int, db *mongo.Database) error {
-
+func Serve(ctx context.Context, listener net.Listener, db *mongo.Database) error {
 	jobPostingRepo := rpcRepo.NewJobPostingRepo(db)
 	companyRepo := rpcRepo.NewCompanyRepo(db)
 	skillRepo := rpcRepo.NewSkillRepo(db)
@@ -31,18 +29,12 @@ func Run(ctx context.Context, grpcPort int, db *mongo.Database) error {
 		rpcService.NewCategoryService(categoryRepo),
 	)
 
-	listener, err := net.Listen("tcp", fmt.Sprintf(":%d", grpcPort))
-	if err != nil {
-		return terr.Wrap(err)
-	}
-
-	llog.Msg("Starting provider grpc server...").Data("port", grpcPort).Log(ctx)
+	llog.Msg("Starting provider grpc server...").Data("port", listener.Addr().(*net.TCPAddr).Port).Log(ctx)
 
 	grpcServer := grpc.NewServer(utils.Middlewares()...)
+	provider_grpc.RegisterProviderGrpcServer(grpcServer, providerGrpcServer)
 
-	provider_grpc.RegisterProviderGrpcServer(grpcServer, providerGrpcServer) //client가 사용할 수 있도록 등록
-
-	err = grpcServer.Serve(listener)
+	err := grpcServer.Serve(listener)
 	if err != nil {
 		return terr.Wrap(err)
 	}

@@ -2,6 +2,8 @@ package app
 
 import (
 	"context"
+	"fmt"
+	"net"
 	"os"
 
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/category"
@@ -17,6 +19,7 @@ import (
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/suggester"
 	"github.com/jae2274/goutils/llog"
 	"github.com/jae2274/goutils/mw"
+	"go.mongodb.org/mongo-driver/v2/mongo"
 )
 
 const (
@@ -26,8 +29,14 @@ const (
 	ctxKeyTraceID = string(mw.CtxKeyTraceID)
 )
 
-func Run(ctx context.Context) {
+type GrpcPorts struct {
+	ProviderPort  int
+	ScannerPort   int
+	RestApiPort   int
+	SuggesterPort int
+}
 
+func Run(ctx context.Context) {
 	err := initLogger(ctx)
 	checkErr(ctx, err)
 	llog.Info(ctx, "Start Application")
@@ -38,29 +47,15 @@ func Run(ctx context.Context) {
 	db, err := mongocfg.NewDatabase(envVars.MongoUri, envVars.DbName, envVars.DBUser, envVars.MongoAuthMechanism, envVars.MongoAuthSource)
 	checkErr(ctx, err)
 
-	_, err = mongocfg.InitCollections(db, &jobposting.JobPostingInfo{}, &company.Company{}, &skill.Skill{}, &skill.SkillName{}, &category.Category{}, &site.Site{})
+	ports := GrpcPorts{
+		ProviderPort:  envVars.ProviderGrpcPort,
+		ScannerPort:   envVars.ScannerGrpcPort,
+		RestApiPort:   envVars.RestApiGrpcPort,
+		SuggesterPort: envVars.SuggesterGrpcPort,
+	}
+
+	_, runErr, err := RunWithDB(ctx, db, ports)
 	checkErr(ctx, err)
-
-	runErr := make(chan error)
-	go func() {
-		err := providergrpc.Run(ctx, envVars.ProviderGrpcPort, db)
-		runErr <- err
-	}()
-
-	go func() {
-		err := scannergrpc.Run(ctx, envVars.ScannerGrpcPort, db)
-		runErr <- err
-	}()
-
-	go func() {
-		err := restapi.Run(ctx, envVars.RestApiGrpcPort, db)
-		runErr <- err
-	}()
-
-	go func() {
-		err := suggester.Run(ctx, envVars.SuggesterGrpcPort, db)
-		runErr <- err
-	}()
 
 	select {
 	case <-ctx.Done():
@@ -83,6 +78,47 @@ func initLogger(ctx context.Context) error {
 	llog.SetMetadata("hostname", hostname)
 
 	return nil
+}
+
+func RunWithDB(ctx context.Context, db *mongo.Database, ports GrpcPorts) (*GrpcPorts, <-chan error, error) {
+	_, err := mongocfg.InitCollections(db, &jobposting.JobPostingInfo{}, &company.Company{}, &skill.Skill{}, &skill.SkillName{}, &category.Category{}, &site.Site{})
+	if err != nil {
+		return nil, nil, err
+	}
+
+	actualPorts := &GrpcPorts{}
+	runErr := make(chan error, 4)
+
+	providerListener, err := net.Listen("tcp", fmt.Sprintf(":%d", ports.ProviderPort))
+	if err != nil {
+		return nil, nil, err
+	}
+	actualPorts.ProviderPort = providerListener.Addr().(*net.TCPAddr).Port
+
+	scannerListener, err := net.Listen("tcp", fmt.Sprintf(":%d", ports.ScannerPort))
+	if err != nil {
+		return nil, nil, err
+	}
+	actualPorts.ScannerPort = scannerListener.Addr().(*net.TCPAddr).Port
+
+	restapiListener, err := net.Listen("tcp", fmt.Sprintf(":%d", ports.RestApiPort))
+	if err != nil {
+		return nil, nil, err
+	}
+	actualPorts.RestApiPort = restapiListener.Addr().(*net.TCPAddr).Port
+
+	suggesterListener, err := net.Listen("tcp", fmt.Sprintf(":%d", ports.SuggesterPort))
+	if err != nil {
+		return nil, nil, err
+	}
+	actualPorts.SuggesterPort = suggesterListener.Addr().(*net.TCPAddr).Port
+
+	go func() { runErr <- providergrpc.Serve(ctx, providerListener, db) }()
+	go func() { runErr <- scannergrpc.Serve(ctx, scannerListener, db) }()
+	go func() { runErr <- restapi.Serve(ctx, restapiListener, db) }()
+	go func() { runErr <- suggester.Serve(ctx, suggesterListener, db) }()
+
+	return actualPorts, runErr, nil
 }
 
 func checkErr(ctx context.Context, err error) {

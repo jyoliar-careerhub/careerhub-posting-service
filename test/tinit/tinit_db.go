@@ -3,7 +3,9 @@ package tinit
 import (
 	"context"
 	"fmt"
+	"os"
 	"runtime"
+	"sync"
 	"testing"
 
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/category"
@@ -13,15 +15,44 @@ import (
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/skill"
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/mongocfg"
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/vars"
+	"github.com/stretchr/testify/require"
+	"github.com/testcontainers/testcontainers-go/modules/mongodb"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
+var (
+	mongoOnce    sync.Once
+	mongoConnStr string
+)
+
+func setupContainer(t *testing.T) {
+	t.Helper()
+	mongoOnce.Do(func() {
+		if uri := os.Getenv("MONGO_URI"); uri != "" {
+			mongoConnStr = uri
+			return
+		}
+
+		ctx := context.Background()
+		container, err := mongodb.Run(ctx, "mongo:8")
+		require.NoError(t, err)
+
+		connStr, err := container.ConnectionString(ctx)
+		require.NoError(t, err)
+
+		mongoConnStr = connStr
+		os.Setenv("MONGO_URI", connStr)
+	})
+}
+
 func InitDB(t *testing.T) *mongo.Database {
+	setupContainer(t)
+
 	envVars, err := vars.Variables()
 	checkError(t, err)
 
-	db, err := mongocfg.NewDatabase(envVars.MongoUri, envVars.DbName, envVars.DBUser, envVars.MongoAuthMechanism, envVars.MongoAuthSource)
+	db, err := mongocfg.NewDatabase(mongoConnStr, envVars.DbName, envVars.DBUser, envVars.MongoAuthMechanism, envVars.MongoAuthSource)
 	checkError(t, err)
 
 	initCollection(t, db, &jobposting.JobPostingInfo{})

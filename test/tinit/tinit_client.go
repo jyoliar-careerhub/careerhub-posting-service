@@ -9,22 +9,16 @@ import (
 )
 
 func InitSuggesterClient(t *testing.T) suggester_grpc.PostingClient {
-	envVars := InitEnvVars(t)
-	conn := InitGrpcClient(t, envVars.SuggesterGrpcPort)
-
+	conn := InitGrpcClient(t, suggesterPort)
 	return suggester_grpc.NewPostingClient(conn)
 }
 
 func InitRestapiGrpcClient(t *testing.T) restapi_grpc.RestApiGrpcClient {
-	envVars := InitEnvVars(t)
-	conn := InitGrpcClient(t, envVars.RestApiGrpcPort)
-
+	conn := InitGrpcClient(t, restApiPort)
 	return restapi_grpc.NewRestApiGrpcClient(conn)
 }
 
 func InitProviderGrpcClient(t *testing.T) provider_grpc.ProviderGrpcClient {
-	envVars := InitEnvVars(t)
-	conn := InitGrpcClient(t, envVars.ProviderGrpcPort)
-
+	conn := InitGrpcClient(t, providerPort)
 	return provider_grpc.NewProviderGrpcClient(conn)
 }

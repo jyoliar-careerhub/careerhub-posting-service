@@ -2,7 +2,6 @@ package restapi
 
 import (
 	"context"
-	"fmt"
 	"net"
 
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/rest_api/apirepo"
@@ -15,7 +14,7 @@ import (
 	"google.golang.org/grpc"
 )
 
-func Run(ctx context.Context, apiGrpcPort int, db *mongo.Database) error {
+func Serve(ctx context.Context, listener net.Listener, db *mongo.Database) error {
 	jobPostingRepo := apirepo.NewJobPostingRepo(db)
 	categoryRepo := apirepo.NewCategoryRepo(db)
 	skillRepo := apirepo.NewSkillRepo(db)
@@ -24,17 +23,12 @@ func Run(ctx context.Context, apiGrpcPort int, db *mongo.Database) error {
 
 	restApiService := restapi_server.NewRestApiService(jobPostingRepo, categoryRepo, skillRepo, companyRepo, siteRepo)
 
-	listener, err := net.Listen("tcp", fmt.Sprintf(":%d", apiGrpcPort))
-	if err != nil {
-		return terr.Wrap(err)
-	}
-
-	llog.Msg("Starting restAPI grpc server").Level(llog.INFO).Data("port", apiGrpcPort).Log(ctx)
+	llog.Msg("Starting restAPI grpc server").Level(llog.INFO).Data("port", listener.Addr().(*net.TCPAddr).Port).Log(ctx)
 
 	grpcServer := grpc.NewServer(utils.Middlewares()...)
 	restapi_grpc.RegisterRestApiGrpcServer(grpcServer, restApiService)
 
-	err = grpcServer.Serve(listener)
+	err := grpcServer.Serve(listener)
 	if err != nil {
 		return terr.Wrap(err)
 	}

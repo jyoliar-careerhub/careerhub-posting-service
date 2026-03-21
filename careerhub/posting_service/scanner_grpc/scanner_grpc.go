@@ -2,7 +2,6 @@ package scannergrpc
 
 import (
 	"context"
-	"fmt"
 	"net"
 
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/scanner_grpc/repo"
@@ -15,23 +14,18 @@ import (
 	"google.golang.org/grpc"
 )
 
-func Run(ctx context.Context, grpcPort int, db *mongo.Database) error {
+func Serve(ctx context.Context, listener net.Listener, db *mongo.Database) error {
 	jobPostingRepo := repo.NewJobPostingRepo(db)
 	skillNameRepo := repo.NewSkillNameRepo(db)
 
 	scannerGrpcServer := scanner_server.NewScannerServer(skillNameRepo, jobPostingRepo)
 
-	listener, err := net.Listen("tcp", fmt.Sprintf(":%d", grpcPort))
-	if err != nil {
-		return terr.Wrap(err)
-	}
-
-	llog.Msg("Starting scanner grpc server...").Data("port", grpcPort).Log(ctx)
+	llog.Msg("Starting scanner grpc server...").Data("port", listener.Addr().(*net.TCPAddr).Port).Log(ctx)
 
 	grpcServer := grpc.NewServer(utils.Middlewares()...)
 	scanner_grpc.RegisterScannerGrpcServer(grpcServer, scannerGrpcServer)
 
-	err = grpcServer.Serve(listener)
+	err := grpcServer.Serve(listener)
 	if err != nil {
 		return terr.Wrap(err)
 	}

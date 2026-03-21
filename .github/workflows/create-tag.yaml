@@ -7,4 +7,4 @@ on:
 
 jobs:
   build:
-    uses: jae2274/.github/.github/workflows/build-and-push-ecr.yaml@main
+    uses: jyoliar-careerhub/.github/.github/workflows/build-and-push-ecr.yaml@main

@@ -25,7 +25,9 @@ func TestSuggesterPostingRepo(t *testing.T) {
 		postingRepo := repo.NewPostingRepo(db)
 
 		now := time.Now()
-		postingRepo.GetPostings(ctx, now, now.Add(time.Hour))
+		result, err := postingRepo.GetPostings(ctx, now, now.Add(time.Hour))
+		require.NoError(t, err)
+		require.Empty(t, result)
 	})
 
 	t.Run("test minInsertedAt/maxInsertedAt", func(t *testing.T) {

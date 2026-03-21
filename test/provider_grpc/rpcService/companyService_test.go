@@ -23,7 +23,8 @@ func TestRegisterCompany(t *testing.T) {
 		pbCompanies := samplePbCompany()
 
 		for _, pbCompany := range pbCompanies {
-			companyService.RegisterCompany(mainCtx, pbCompany)
+			_, err := companyService.RegisterCompany(mainCtx, pbCompany)
+			require.NoError(t, err)
 		}
 
 		savedCompanies, err := companyRepo.FindAll()

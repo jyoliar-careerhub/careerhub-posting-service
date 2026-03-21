@@ -23,7 +23,8 @@ func TestRegisterNCloseJobPostings(t *testing.T) {
 		pbJobPostings := samplePbJobPostings()
 
 		for _, pbJobPosting := range pbJobPostings {
-			jobPostingService.RegisterJobPostingInfo(ctx, pbJobPosting)
+			_, err := jobPostingService.RegisterJobPostingInfo(ctx, pbJobPosting)
+			require.NoError(t, err)
 		}
 
 		savedJobPostings, err := jobPostingRepo.FindAll()
@@ -36,12 +37,13 @@ func TestRegisterNCloseJobPostings(t *testing.T) {
 		}
 
 		// CloseJobPostings
-		jobPostingService.CloseJobPostings(ctx, &provider_grpc.JobPostings{
+		err = jobPostingService.CloseJobPostings(ctx, &provider_grpc.JobPostings{
 			JobPostingIds: []*provider_grpc.JobPostingId{
 				pbJobPostings[0].JobPostingId,
 				pbJobPostings[2].JobPostingId,
 			},
 		})
+		require.NoError(t, err)
 
 		savedJobPostings, err = jobPostingRepo.FindAll()
 		require.NoError(t, err)

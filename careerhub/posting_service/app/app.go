@@ -3,8 +3,10 @@ package app
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net"
 	"os"
+	"time"
 
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/category"
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/company"
@@ -17,8 +19,11 @@ import (
 	restapi "github.com/jae2274/careerhub-posting-service/careerhub/posting_service/rest_api"
 	scannergrpc "github.com/jae2274/careerhub-posting-service/careerhub/posting_service/scanner_grpc"
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/suggester"
+	"github.com/jae2274/careerhub-posting-service/internal/migration/migrations"
 	"github.com/jae2274/goutils/llog"
 	"github.com/jae2274/goutils/mw"
+	"github.com/jyoliar-go/schemamigrate"
+	schemamongo "github.com/jyoliar-go/schemamigrate/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 )
 
@@ -39,12 +44,37 @@ type GrpcPorts struct {
 func Run(ctx context.Context) {
 	err := initLogger(ctx)
 	checkErr(ctx, err)
+
+	runMode := os.Getenv("RUN_MODE")
+	if runMode != "app" && runMode != "migrate" {
+		checkErr(ctx, fmt.Errorf("RUN_MODE must be 'app' or 'migrate', got '%s'", runMode))
+	}
+
+	dbVars, err := vars.DBVariables()
+	checkErr(ctx, err)
+
+	db, err := mongocfg.NewDatabase(dbVars.MongoUri, dbVars.DbName, dbVars.DBUser, dbVars.MongoAuthMechanism, dbVars.MongoAuthSource)
+	checkErr(ctx, err)
+
+	if runMode == "migrate" {
+		llog.Info(ctx, "Start Migration")
+		migrateCtx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+		defer cancel()
+
+		store := schemamongo.New(db)
+		runner, runnerErr := schemamigrate.NewRunner(db, store, migrations.All(),
+			schemamigrate.WithLogger[*mongo.Database](slog.Default()),
+		)
+		checkErr(ctx, runnerErr)
+		checkErr(ctx, runner.Run(migrateCtx))
+
+		llog.Info(ctx, "Migration completed")
+		return
+	}
+
 	llog.Info(ctx, "Start Application")
 
 	envVars, err := vars.Variables()
-	checkErr(ctx, err)
-
-	db, err := mongocfg.NewDatabase(envVars.MongoUri, envVars.DbName, envVars.DBUser, envVars.MongoAuthMechanism, envVars.MongoAuthSource)
 	checkErr(ctx, err)
 
 	ports := GrpcPorts{

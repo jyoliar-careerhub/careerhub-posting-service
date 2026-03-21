@@ -6,6 +6,7 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 COPY ./careerhub/posting_service/ ./careerhub/posting_service/
+COPY ./internal/migration/ ./internal/migration/
 RUN ls --recursive ./
 
 RUN CGO_ENABLED=0 GOOS=linux go build -o myapp ./careerhub/posting_service/

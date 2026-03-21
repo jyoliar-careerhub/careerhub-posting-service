@@ -11,13 +11,16 @@ type DBUser struct {
 	Password string
 }
 
-type Vars struct {
+type DBVars struct {
 	MongoAuthMechanism *string
 	MongoAuthSource    *string
+	MongoUri           string
+	DbName             string
+	DBUser             *DBUser
+}
 
-	MongoUri          string
-	DbName            string
-	DBUser            *DBUser
+type Vars struct {
+	DBVars
 	ProviderGrpcPort  int
 	ScannerGrpcPort   int
 	RestApiGrpcPort   int
@@ -36,7 +39,7 @@ func (e *ErrNotExistedVar) Error() string {
 	return fmt.Sprintf("%s is not existed", e.VarName)
 }
 
-func Variables() (*Vars, error) {
+func DBVariables() (*DBVars, error) {
 	mongoUri, err := getFromEnv("MONGO_URI")
 	if err != nil {
 		return nil, err
@@ -56,6 +59,21 @@ func Variables() (*Vars, error) {
 	}
 
 	dbName, err := getFromEnv("DB_NAME")
+	if err != nil {
+		return nil, err
+	}
+
+	return &DBVars{
+		MongoUri:           mongoUri,
+		MongoAuthMechanism: mongoAuthMechanism,
+		MongoAuthSource:    mongoAuthSource,
+		DBUser:             dbUser,
+		DbName:             dbName,
+	}, nil
+}
+
+func Variables() (*Vars, error) {
+	dbVars, err := DBVariables()
 	if err != nil {
 		return nil, err
 	}
@@ -101,15 +119,11 @@ func Variables() (*Vars, error) {
 	}
 
 	return &Vars{
-		MongoAuthMechanism: mongoAuthMechanism,
-		MongoAuthSource:    mongoAuthSource,
-		MongoUri:           mongoUri,
-		DBUser:             dbUser,
-		DbName:             dbName,
-		ProviderGrpcPort:   int(grpcPortInt),
-		ScannerGrpcPort:    int(scannerGrpcPortInt),
-		RestApiGrpcPort:    int(restApiGrpcPortInt),
-		SuggesterGrpcPort:  int(suggesterGrpcPortInt),
+		DBVars:            *dbVars,
+		ProviderGrpcPort:  int(grpcPortInt),
+		ScannerGrpcPort:   int(scannerGrpcPortInt),
+		RestApiGrpcPort:   int(restApiGrpcPortInt),
+		SuggesterGrpcPort: int(suggesterGrpcPortInt),
 	}, nil
 }
 

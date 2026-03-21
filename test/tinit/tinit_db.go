@@ -8,17 +8,14 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/category"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/company"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/jobposting"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/site"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/skill"
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/mongocfg"
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/vars"
+	"github.com/jae2274/careerhub-posting-service/internal/migration/migrations"
+	"github.com/jyoliar-go/schemamigrate"
+	schemamongo "github.com/jyoliar-go/schemamigrate/mongo"
 	"github.com/stretchr/testify/require"
 	"github.com/testcontainers/testcontainers-go/modules/mongodb"
 	"go.mongodb.org/mongo-driver/v2/mongo"
-	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 var (
@@ -55,33 +52,17 @@ func InitDB(t *testing.T) *mongo.Database {
 	db, err := mongocfg.NewDatabase(mongoConnStr, envVars.DbName, envVars.DBUser, envVars.MongoAuthMechanism, envVars.MongoAuthSource)
 	checkError(t, err)
 
-	initCollection(t, db, &jobposting.JobPostingInfo{})
-	initCollection(t, db, &company.Company{})
-	initCollection(t, db, &skill.Skill{})
-	initCollection(t, db, &skill.SkillName{})
-	initCollection(t, db, &category.Category{})
-	initCollection(t, db, &site.Site{})
+	err = db.Drop(context.TODO())
+	checkError(t, err)
+
+	store := schemamongo.New(db)
+	runner, err := schemamigrate.NewRunner(db, store, migrations.All())
+	checkError(t, err)
+
+	err = runner.Run(context.TODO())
+	checkError(t, err)
 
 	return db
-}
-
-func initCollection(t *testing.T, db *mongo.Database, model mongocfg.MongoDBModel) {
-	col := db.Collection(model.Collection())
-	err := col.Drop(context.TODO())
-	checkError(t, err)
-	createIndexes(t, col, model.IndexModels())
-}
-
-func createIndexes(t *testing.T, col *mongo.Collection, indexModels map[string]*mongo.IndexModel) {
-	for indexName, indexModel := range indexModels {
-		if indexModel.Options == nil {
-			indexModel.Options = options.Index()
-		}
-		indexModel.Options.SetName(indexName)
-
-		_, err := col.Indexes().CreateOne(context.TODO(), *indexModel, nil)
-		checkError(t, err)
-	}
 }
 
 func checkError(t *testing.T, err error) {

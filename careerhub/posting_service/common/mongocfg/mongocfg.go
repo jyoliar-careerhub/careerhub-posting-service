@@ -3,6 +3,9 @@ package mongocfg
 import (
 	"context"
 	"errors"
+	"fmt"
+	"net/url"
+	"strings"
 	"time"
 
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/vars"
@@ -11,8 +14,13 @@ import (
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
-func NewDatabase(uri string, dbName string, dbUser *vars.DBUser, authMechanism *string, authSource *string) (*mongo.Database, error) {
+func NewDatabase(uri string, dbName *string, dbUser *vars.DBUser, authMechanism *string, authSource *string) (*mongo.Database, error) {
 	ctx := context.Background()
+
+	resolvedDBName, err := resolveDBName(uri, dbName)
+	if err != nil {
+		return nil, err
+	}
 
 	clientOptions := options.Client().ApplyURI(uri)
 	clientOptions.SetMaxConnIdleTime(20 * time.Second)
@@ -23,7 +31,25 @@ func NewDatabase(uri string, dbName string, dbUser *vars.DBUser, authMechanism *
 		clientOptions.SetAuth(*cred)
 	}
 
-	return newDatabase(ctx, clientOptions, dbName)
+	return newDatabase(ctx, clientOptions, resolvedDBName)
+}
+
+func resolveDBName(uri string, dbName *string) (string, error) {
+	if dbName != nil {
+		return *dbName, nil
+	}
+
+	parsed, err := url.Parse(uri)
+	if err != nil {
+		return "", fmt.Errorf("failed to parse MONGO_URI: %w", err)
+	}
+
+	db := strings.TrimPrefix(parsed.Path, "/")
+	if db == "" {
+		return "", fmt.Errorf("DB_NAME is not set and MONGO_URI does not contain a database name")
+	}
+
+	return db, nil
 }
 
 func buildCredential(dbUser *vars.DBUser, authMechanism *string, authSource *string) *options.Credential {

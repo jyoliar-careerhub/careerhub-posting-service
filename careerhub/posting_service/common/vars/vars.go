@@ -15,7 +15,7 @@ type DBVars struct {
 	MongoAuthMechanism *string
 	MongoAuthSource    *string
 	MongoUri           string
-	DbName             string
+	DbName             *string
 	DBUser             *DBUser
 }
 
@@ -58,10 +58,7 @@ func DBVariables() (*DBVars, error) {
 		}
 	}
 
-	dbName, err := getFromEnv("DB_NAME")
-	if err != nil {
-		return nil, err
-	}
+	dbName := getFromEnvPtr("DB_NAME")
 
 	return &DBVars{
 		MongoUri:           mongoUri,

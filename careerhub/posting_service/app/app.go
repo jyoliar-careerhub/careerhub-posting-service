@@ -15,6 +15,7 @@ import (
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/skill"
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/mongocfg"
 	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/vars"
+	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/observability"
 	providergrpc "github.com/jae2274/careerhub-posting-service/careerhub/posting_service/provider_grpc"
 	restapi "github.com/jae2274/careerhub-posting-service/careerhub/posting_service/rest_api"
 	scannergrpc "github.com/jae2274/careerhub-posting-service/careerhub/posting_service/scanner_grpc"
@@ -44,6 +45,16 @@ type GrpcPorts struct {
 func Run(ctx context.Context) {
 	err := initLogger(ctx)
 	checkErr(ctx, err)
+
+	shutdownTracer, err := observability.InitTracer(ctx)
+	checkErr(ctx, err)
+	defer func() {
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if shutdownErr := shutdownTracer(shutdownCtx); shutdownErr != nil {
+			llog.LogErr(ctx, shutdownErr)
+		}
+	}()
 
 	runMode := os.Getenv("RUN_MODE")
 	if runMode != "app" && runMode != "migrate" {
@@ -98,7 +109,9 @@ func Run(ctx context.Context) {
 func initLogger(ctx context.Context) error {
 	llog.SetMetadata("service", service)
 	llog.SetMetadata("app", app)
+	// OTel gRPC interceptor가 ctx에 박는 키를 로그에 자동 부착. 기존 grpcmw가 발급하던 UUID 대신 OTel TraceID(32 hex).
 	llog.SetDefaultContextData(ctxKeyTraceID)
+	llog.SetDefaultContextData(observability.SpanIDCtxKey)
 
 	hostname, err := os.Hostname()
 	if err != nil {

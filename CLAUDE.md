@@ -21,7 +21,7 @@ make image_build    # Docker 이미지 빌드
 env $(cat test.env | xargs) go test -timeout 60s ./test/경로/...
 ```
 
-테스트 실행 전 로컬 MongoDB가 `mongodb://localhost:27018`에 실행 중이어야 한다.
+별도의 로컬 MongoDB 기동은 필요하지 않다. `test/tinit/` 패키지가 testcontainers-go로 MongoDB 컨테이너를 자동 기동(동적 포트, 세션당 1개)하며, 매 테스트 시작 시 schemamigrate 마이그레이션 + `db.Drop()`으로 초기화한다. `MONGO_URI` 환경변수가 설정되어 있으면 컨테이너 대신 그 인스턴스를 사용한다. 사전 요건은 Docker가 동작 가능한 환경뿐이다.
 
 ## 아키텍처
 

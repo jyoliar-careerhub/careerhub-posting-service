@@ -44,3 +44,6 @@ message RequiredSkill {
 message BoolResponse{
 	bool success = 1;
 }
+message DriftProbe{
+    string probe = 1;
+}

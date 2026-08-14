@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/jobposting"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/provider_grpc/provider_grpc"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/rest_api/restapi_grpc"
-	"github.com/jae2274/careerhub-posting-service/test/tinit"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/domain/jobposting"
+	provider_grpc "github.com/jyoliar-careerhub/careerhub-posting-service/api/provider"
+	restapi_grpc "github.com/jyoliar-careerhub/careerhub-posting-service/api/restapi"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/test/tinit"
 	"github.com/jae2274/goutils/ptr"
 	"github.com/stretchr/testify/require"
 )

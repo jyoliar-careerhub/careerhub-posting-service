@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/app"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/app"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"

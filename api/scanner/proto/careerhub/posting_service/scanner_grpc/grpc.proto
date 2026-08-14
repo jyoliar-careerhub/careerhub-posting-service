@@ -1,7 +1,7 @@
 syntax = "proto3";
 
 package careerhub.posting_service.scanner_grpc;
-option go_package = "careerhub/posting_service/scanner_grpc";
+option go_package = "github.com/jyoliar-careerhub/careerhub-posting-service/api/scanner;scanner_grpc";
 
 service ScannerGrpc{
     rpc GetJobPostings(ScanComplete) returns (stream JobPostingInfo);

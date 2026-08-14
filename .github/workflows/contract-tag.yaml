@@ -1,0 +1,74 @@
+name: Publish contract tag
+
+# gRPC 계약 공표 좌표 (ADR-0019·0020, jyoliar-lab/ops-workflow#31)
+#   계약 모듈(api/<이름>/)을 바꾼 머지(prod)에 <모듈 디렉터리>/v$(cat VERSION) 태그를
+#   자동 생성한다. 태그는 소비자(api-composer 등)가 go.mod로 핀할 불변 공표 좌표다 —
+#   버전에 semver 의미는 아직 없다(좌표일 뿐, 의미 부여는 ADR-0021 보류 벌의 관할).
+#
+# 좌표 규약: 태그 prefix = 모듈 디렉터리. Go의 multi-module 태그 규약이 그렇게 요구하고
+#   (prefix 누락은 go get 해석 실패), 계약마다 태그 네임스페이스가 갈리므로 무관 계약의
+#   변경이 다른 소비자에게 no-op 범프로 보이지 않는다.
+#   모듈 디렉터리는 v로 시작하지 않아야 한다(앱 빌드 태그 v*와 불교차 —
+#   create-tag.yaml은 api/... 태그에 매칭되지 않는다).
+#
+# 게이트: 같은 좌표가 이미 있는데 그 좌표의 내용과 지금 내용이 다르면 실패 —
+#   지키는 불변식은 "한 좌표 = 한 계약 내용"이다.
+#   내용이 같으면(다른 계약만 바뀐 머지) 아무것도 하지 않는다 — api-composer의
+#   spec-tag.yaml과 다른 점은 이 저장소가 계약 모듈을 여럿 담는다는 것뿐이다.
+#   - pull_request의 check: 머지 전에 같은 검사를 미리 돌려 조기에 알린다.
+#   - push(prod)의 publish: 태그 생성 자체가 최종 게이트다.
+
+on:
+  pull_request:
+    paths:
+      - "api/**"
+  push:
+    branches:
+      - prod
+    paths:
+      - "api/**"
+
+permissions:
+  contents: write
+
+jobs:
+  contract-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Check coordinates (and publish on prod)
+        env:
+          PUBLISH: ${{ github.event_name == 'push' }}
+        run: |
+          set -euo pipefail
+          git fetch --tags --force origin
+
+          # 계약 모듈 = api/*/go.mod 를 가진 디렉터리 (Makefile의 CONTRACT_MODULES와 같은 규칙)
+          for gomod in api/*/go.mod; do
+            module="$(dirname "$gomod")"
+            version="$(tr -d '[:space:]' < "$module/VERSION")"
+            echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
+              || { echo "::error::$module/VERSION 이 X.Y.Z 형식이 아닙니다: '$version'"; exit 1; }
+            tag="$module/v$version"
+
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              if git diff --quiet "refs/tags/$tag" HEAD -- "$module"; then
+                echo "· $tag — 이미 공표됨, 내용 동일 (건너뜀)"
+                continue
+              fi
+              echo "::error::$tag 좌표가 이미 존재하는데 $module 의 내용이 다릅니다. $module/VERSION 을 아직 공표되지 않은 값으로 올리세요 — 계약 변경은 새 공표 좌표를 요구합니다."
+              exit 1
+            fi
+
+            if [ "$PUBLISH" != "true" ]; then
+              echo "· $tag — 새 좌표 (머지 시 발행 예정)"
+              continue
+            fi
+
+            echo "· $tag — 발행"
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "refs/tags/$tag"
+          done

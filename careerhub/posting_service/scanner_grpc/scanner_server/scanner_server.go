@@ -4,9 +4,9 @@ import (
 	"context"
 	"io"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/jobposting"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/scanner_grpc/repo"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/scanner_grpc/scanner_grpc"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/domain/jobposting"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/scanner_grpc/repo"
+	scanner_grpc "github.com/jyoliar-careerhub/careerhub-posting-service/api/scanner"
 	"github.com/jae2274/goutils/enum"
 )
 

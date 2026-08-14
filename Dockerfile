@@ -2,7 +2,10 @@ FROM golang:1.25 AS build-stage
 
 WORKDIR /app
 
-COPY go.mod go.sum ./
+# 계약 모듈은 go.work로 해석된다 — 발행 go.mod에 replace를 두지 않으므로,
+# 서버 빌드는 워크스페이스가 있어야 계약 모듈을 소스로 찾는다.
+COPY go.mod go.sum go.work ./
+COPY ./api/ ./api/
 RUN go mod download
 
 COPY ./careerhub/posting_service/ ./careerhub/posting_service/

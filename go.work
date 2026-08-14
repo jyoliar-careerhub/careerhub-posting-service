@@ -1,0 +1,12 @@
+// 로컬 개발용 워크스페이스 (jyoliar-lab/ops-workflow#31)
+//   계약 모듈은 발행물이므로 go.mod에 replace를 남기지 않는다 — 미공표 좌표를 가리키는
+//   replace가 소비자에게 전파되는 사고(etcd v3.4)를 구조적으로 막는다.
+//   대신 이 워크스페이스가 로컬 빌드·테스트에서 계약 모듈을 소스로 해석한다.
+go 1.25.0
+
+use (
+	.
+	./api/provider
+	./api/restapi
+	./api/scanner
+)

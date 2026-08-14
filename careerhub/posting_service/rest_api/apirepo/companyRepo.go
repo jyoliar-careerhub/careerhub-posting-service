@@ -3,7 +3,7 @@ package apirepo
 import (
 	"context"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/company"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/domain/company"
 	"github.com/jae2274/goutils/optional"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"

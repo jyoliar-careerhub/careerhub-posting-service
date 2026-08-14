@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/vars"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/vars"
 	"github.com/jae2274/goutils/terr"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"

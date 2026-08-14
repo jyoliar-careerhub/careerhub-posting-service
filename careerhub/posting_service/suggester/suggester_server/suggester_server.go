@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/jobposting"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/suggester/repo"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/suggester/suggester_grpc"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/domain/jobposting"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/suggester/repo"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/suggester/suggester_grpc"
 )
 
 type SuggesterService struct {

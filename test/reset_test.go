@@ -3,8 +3,8 @@ package reset
 import (
 	"testing"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/vars"
-	"github.com/jae2274/careerhub-posting-service/test/tinit"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/vars"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/test/tinit"
 	"github.com/stretchr/testify/require"
 )
 

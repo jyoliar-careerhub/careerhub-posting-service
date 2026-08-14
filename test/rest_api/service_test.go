@@ -4,10 +4,10 @@ import (
 	"context"
 	"testing"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/provider_grpc/rpcRepo"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/rest_api/apirepo"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/rest_api/restapi_server"
-	"github.com/jae2274/careerhub-posting-service/test/tinit"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/provider_grpc/rpcRepo"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/rest_api/apirepo"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/rest_api/restapi_server"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/test/tinit"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/emptypb"
 )

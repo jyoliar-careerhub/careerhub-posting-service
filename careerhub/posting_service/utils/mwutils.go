@@ -1,7 +1,7 @@
 package utils
 
 import (
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/observability"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/observability"
 	"github.com/jae2274/goutils/mw/grpcmw"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"

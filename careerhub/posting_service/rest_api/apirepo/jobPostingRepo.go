@@ -3,8 +3,8 @@ package apirepo
 import (
 	"context"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/jobposting"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/rest_api/restapi_grpc"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/domain/jobposting"
+	restapi_grpc "github.com/jyoliar-careerhub/careerhub-posting-service/api/restapi"
 	"github.com/jae2274/goutils/terr"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"

@@ -3,9 +3,9 @@ package tinit
 import (
 	"testing"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/provider_grpc/provider_grpc"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/rest_api/restapi_grpc"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/suggester/suggester_grpc"
+	provider_grpc "github.com/jyoliar-careerhub/careerhub-posting-service/api/provider"
+	restapi_grpc "github.com/jyoliar-careerhub/careerhub-posting-service/api/restapi"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/suggester/suggester_grpc"
 )
 
 func InitSuggesterClient(t *testing.T) suggester_grpc.PostingClient {

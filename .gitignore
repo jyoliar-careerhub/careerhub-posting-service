@@ -1,4 +1,5 @@
-test.env
 myapp
 # *.pb.go
 .claude/settings.local.json
+.tools/
+go.work.sum

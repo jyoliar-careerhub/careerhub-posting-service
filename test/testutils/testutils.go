@@ -3,7 +3,7 @@ package testutils
 import (
 	"time"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/jobposting"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/domain/jobposting"
 	"github.com/jae2274/goutils/ptr"
 	"go.mongodb.org/mongo-driver/v2/bson"
 )

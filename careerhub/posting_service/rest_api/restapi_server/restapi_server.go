@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/site"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/rest_api/apirepo"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/rest_api/restapi_grpc"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/domain/site"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/rest_api/apirepo"
+	restapi_grpc "github.com/jyoliar-careerhub/careerhub-posting-service/api/restapi"
 	"github.com/jae2274/goutils/cchan/async"
 	"github.com/jae2274/goutils/llog"
 	"github.com/jae2274/goutils/optional"

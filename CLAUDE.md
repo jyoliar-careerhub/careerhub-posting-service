@@ -12,7 +12,8 @@ CareerHub Posting Service — 채용공고 데이터를 관리하는 Go 마이�
 make build          # 바이너리 빌드 (./myapp)
 make run            # 빌드 후 실행 (test.env 환경변수 사용)
 make test           # 전체 테스트 실행 (./test/... 대상, -p 1 직렬 실행)
-make proto          # .proto 파일로부터 Go 코드 생성
+make proto          # 계약 모듈(api/*)의 proto로부터 Go 코드 재생성 (결과는 commit 대상)
+make proto-suggester # 서버 트리에 남은 suggester 계약 재생성 (계약 모듈 아님)
 make image_build    # Docker 이미지 빌드
 ```
 
@@ -39,10 +40,33 @@ env $(cat test.env | xargs) go test -timeout 60s ./test/경로/...
 ### 각 gRPC 서비스 내부 구조
 
 각 서비스는 동일한 레이어 패턴을 따른다:
-- `*_grpc/` 또는 최상위: gRPC 서버 초기화 및 proto 정의
+- `*_grpc/` 또는 최상위: gRPC 서버 초기화
 - `gServer/` 또는 `*_server/`: gRPC 핸들러 구현
 - `rpcService/` 또는 비즈니스 로직 레이어: 서비스 로직
 - `rpcRepo/` 또는 `repo/`, `apirepo/`: MongoDB 데이터 접근
+
+### Proto 파일 — 계약 모듈
+
+이 저장소는 자기가 서빙하는 gRPC 계약의 provider이고, 계약 원천이 여기 산다(ADR-0020). 계약마다 자체 go.mod를 가진 하위 모듈로 분리되어 있고, 소비자는 서버 모듈을 끌지 않고 계약 모듈만 핀한다.
+
+```
+api/restapi/                 module .../api/restapi     (소비: api-composer)
+├── VERSION                  공표 좌표 — 태그 api/restapi/v$(cat VERSION)
+├── go.mod                   grpc·protobuf 외의 의존이 없다. replace를 두지 않는다
+├── restapi.pb.go            생성물 — commit 대상
+├── restapi_grpc.pb.go
+└── proto/careerhub/posting_service/restapi_grpc/restapi.proto
+api/provider/                module .../api/provider    (소비: posting-provider)
+api/scanner/                 module .../api/scanner     (소비: posting-skillscanner)
+```
+
+- **proto 파일의 위치가 descriptor 경로다.** `proto/` 아래 경로를 proto package와 일치시킨다 — 소비자가 여러 provider의 계약 모듈을 함께 링크해도 `protoregistry` 파일 경로가 충돌하지 않는다.
+- **생성물은 commit한다.** proto 수정 후 `make proto`로 재생성하고 결과를 함께 커밋한다. 재생성 누락은 CI(`go-test.yaml`)가 거부한다.
+- **생성기 버전은 이 저장소가 고정한다** — 플러그인은 `go.mod`의 `tool` 지시어, protoc는 `Makefile`의 `PROTOC_VERSION`. 두 버전 모두 생성물 헤더에 박히므로 로컬과 CI가 같아야 한다.
+- **로컬 개발은 `go.work`가 잇는다.** 서버 코드는 계약 모듈을 import하지만 루트 `go.mod`는 그것을 require하지 않는다 — 워크스페이스가 소스로 해석한다. 발행되는 go.mod에 `replace`를 남기지 않기 위한 배치다.
+- **좌표 발행은 자동이다.** `api/**`를 바꾼 머지가 prod에 들어가면 `contract-tag.yaml`이 `VERSION`을 읽어 태그를 만든다. 이미 공표된 좌표의 내용을 바꾸려 하면 거부된다 — 계약을 바꿨으면 `VERSION`을 올린다.
+
+suggester 계약은 아직 `careerhub/posting_service/suggester/suggester_grpc/`에 서버 트리와 동거한다 — 소비자(careerhub-suggester)가 이관 전 조직에 있어 모듈 분리 범위 밖이다(jyoliar-lab/ops-workflow#31).
 
 ### 공통 모듈 (`common/`)
 

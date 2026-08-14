@@ -3,10 +3,10 @@ package rpcService
 import (
 	"context"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/jobposting"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/utils"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/provider_grpc/provider_grpc"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/provider_grpc/rpcRepo"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/domain/jobposting"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/utils"
+	provider_grpc "github.com/jyoliar-careerhub/careerhub-posting-service/api/provider"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/provider_grpc/rpcRepo"
 )
 
 type JobPostingService struct {

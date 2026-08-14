@@ -8,9 +8,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/mongocfg"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/vars"
-	"github.com/jae2274/careerhub-posting-service/internal/migration/migrations"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/mongocfg"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/vars"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/internal/migration/migrations"
 	"github.com/jyoliar-go/schemamigrate"
 	schemamongo "github.com/jyoliar-go/schemamigrate/mongo"
 	"github.com/stretchr/testify/require"

@@ -1,0 +1,43 @@
+name: Go test
+
+# 머지 게이트 — 한 job에서 순차 실행한다:
+#   ① 계약 신선도(재생성 diff) ② 빌드 ③ 전체 go test
+# 앞 step이 실패하면 뒤는 실행되지 않는다 (freshness 깨짐 → test 생략).
+# ①은 api-composer의 openapi 게이트와 동형이다 — 원천(proto)과 공표되는 생성물이
+# 어긋난 채 머지되는 것을 거부한다. 생성기 버전은 Makefile과 go.mod의 tool 지시어가
+# 고정하므로 로컬과 CI가 같은 헤더를 낸다.
+# 근거: jyoliar-lab/ops-workflow#31 (ADR-0019 · ADR-0020)
+on:
+  pull_request:
+  push:
+    branches:
+      - prod
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Regenerate from proto
+        run: make proto
+
+      - name: Fail on drift between proto and generated code
+        run: |
+          git diff --exit-code -- 'api/**' \
+            || { echo "::error::proto와 생성 Go 코드가 어긋났습니다. 'make proto' 실행 후 결과를 커밋하세요."; exit 1; }
+
+      - name: Build
+        run: go build ./...
+
+      # 통합 테스트는 testcontainers로 MongoDB를 띄운다. 이미지 pull이 테스트의
+      # -timeout 60s 안에서 일어나지 않도록 미리 받아 둔다.
+      - name: Pre-pull test container image
+        run: docker pull mongo:8
+
+      - name: Test
+        run: make test

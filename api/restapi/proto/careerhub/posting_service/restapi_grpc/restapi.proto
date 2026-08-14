@@ -1,7 +1,7 @@
 syntax = "proto3";
 import "google/protobuf/empty.proto";
 package careerhub.posting_service.restapi_grpc;
-option go_package = "careerhub/posting_service/restapi_grpc";
+option go_package = "github.com/jyoliar-careerhub/careerhub-posting-service/api/restapi;restapi_grpc";
 
 
 service RestApiGrpc{

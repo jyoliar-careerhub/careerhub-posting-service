@@ -4,10 +4,10 @@ import (
 	"context"
 	"testing"
 
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/common/domain/category"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/provider_grpc/rpcRepo"
-	"github.com/jae2274/careerhub-posting-service/careerhub/posting_service/provider_grpc/rpcService"
-	"github.com/jae2274/careerhub-posting-service/test/tinit"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/domain/category"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/provider_grpc/rpcRepo"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/provider_grpc/rpcService"
+	"github.com/jyoliar-careerhub/careerhub-posting-service/test/tinit"
 	"github.com/stretchr/testify/require"
 )
 

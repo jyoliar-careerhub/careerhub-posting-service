@@ -48,6 +48,7 @@ func TestSuggesterPostingRepo(t *testing.T) {
 
 			//db 저장
 			allRangeStart := time.Now()
+			time.Sleep(time.Millisecond * 50)
 			save(t, ctx, providerPostingRepo, willSavedPostings[0])
 
 			time.Sleep(time.Millisecond * 50) //mongodb에 저장되며 milliseconds의 일부 단위가 소실되므로 이를 고려하여 시간을 늘려줌
@@ -61,6 +62,7 @@ func TestSuggesterPostingRepo(t *testing.T) {
 			time.Sleep(time.Millisecond * 50)
 
 			save(t, ctx, providerPostingRepo, willSavedPostings[len(willSavedPostings)-1])
+			time.Sleep(time.Millisecond * 50)
 			allRangeEnd := time.Now()
 
 			//일부 jobPosting 조회
@@ -93,6 +95,7 @@ func TestSuggesterPostingRepo(t *testing.T) {
 		save(t, ctx, providerPostingRepo, willSaved)
 		providerPostingRepo.CloseAll(context.Background(), []*jobposting.JobPostingId{&willSaved.JobPostingId})
 
+		time.Sleep(time.Millisecond * 50)
 		minInsertedAt := time.Now()
 		time.Sleep(time.Millisecond * 100)
 		save(t, ctx, providerPostingRepo, willSaved)

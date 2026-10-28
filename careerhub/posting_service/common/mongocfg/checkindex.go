@@ -2,6 +2,7 @@ package mongocfg
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -25,7 +26,7 @@ func (e InvalidIndexError) Error() string {
 
 func CheckIndex(indexes []bson.M, indexModels map[string]*mongo.IndexModel) error {
 	if len(indexes)-1 != len(indexModels) { // -1 because of _id_
-		return fmt.Errorf("index length is not equal. indexes: " + fmt.Sprint(indexes) + ", indexModels: " + fmt.Sprint(indexModels))
+		return errors.New("index length is not equal. indexes: " + fmt.Sprint(indexes) + ", indexModels: " + fmt.Sprint(indexModels))
 	}
 
 	err := checkIndexes(indexes, indexModels)

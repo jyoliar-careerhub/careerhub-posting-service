@@ -34,11 +34,11 @@ type SiteCompanySummary struct {
 
 func (repo *CompanyRepoImpl) FindByCompanySiteID(ctx context.Context, site, siteCompanyId string) (optional.Optional[SiteCompanySummary], error) {
 	option := options.FindOne().SetProjection(bson.D{
-		{company.SiteCompanies_NameField, 1},
-		{company.SiteCompanies_SiteField, 1},
-		{company.SiteCompanies_CompanyIdField, 1},
-		{company.SiteCompanies_CompanyUrlField, 1},
-		{company.SiteCompanies_CompanyLogoField, 1},
+		{Key: company.SiteCompanies_NameField, Value: 1},
+		{Key: company.SiteCompanies_SiteField, Value: 1},
+		{Key: company.SiteCompanies_CompanyIdField, Value: 1},
+		{Key: company.SiteCompanies_CompanyUrlField, Value: 1},
+		{Key: company.SiteCompanies_CompanyLogoField, Value: 1},
 	})
 	result := repo.col.FindOne(ctx, bson.M{company.SiteCompaniesField: bson.M{"$elemMatch": bson.M{company.SiteField: site, company.CompanyIdField: siteCompanyId}}}, option)
 
@@ -70,10 +70,10 @@ func (repo *CompanyRepoImpl) FindByCompanySiteID(ctx context.Context, site, site
 
 func (repo *CompanyRepoImpl) FindByPrefixCompanyName(ctx context.Context, prefixKeyword string, limit int64) ([]*CompanySummary, error) {
 	option := options.Find().SetProjection(bson.D{
-		{company.DefaultNameField, 1},
-		{company.SiteCompanies_SiteField, 1},
-		{company.SiteCompanies_CompanyIdField, 1},
-		{company.SiteCompanies_NameField, 1},
+		{Key: company.DefaultNameField, Value: 1},
+		{Key: company.SiteCompanies_SiteField, Value: 1},
+		{Key: company.SiteCompanies_CompanyIdField, Value: 1},
+		{Key: company.SiteCompanies_NameField, Value: 1},
 	}).SetLimit(limit)
 	cursor, err := repo.col.Find(ctx, bson.M{company.DefaultNameField: bson.M{"$regex": prefixKeyword, "$options": "i"}}, option)
 	if err != nil {

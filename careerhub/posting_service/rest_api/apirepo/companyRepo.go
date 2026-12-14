@@ -2,6 +2,7 @@ package apirepo
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/domain/company"
 	"github.com/jae2274/goutils/optional"
@@ -75,7 +76,7 @@ func (repo *CompanyRepoImpl) FindByPrefixCompanyName(ctx context.Context, prefix
 		{Key: company.SiteCompanies_CompanyIdField, Value: 1},
 		{Key: company.SiteCompanies_NameField, Value: 1},
 	}).SetLimit(limit)
-	cursor, err := repo.col.Find(ctx, bson.M{company.DefaultNameField: bson.M{"$regex": prefixKeyword, "$options": "i"}}, option)
+	cursor, err := repo.col.Find(ctx, bson.M{company.DefaultNameField: bson.M{"$regex": regexp.QuoteMeta(prefixKeyword), "$options": "i"}}, option)
 	if err != nil {
 		return nil, err
 	}

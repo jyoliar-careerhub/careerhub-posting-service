@@ -16,6 +16,8 @@ import (
 	"github.com/jyoliar-careerhub/careerhub-posting-service/test/testutils"
 	"github.com/jyoliar-careerhub/careerhub-posting-service/test/tinit"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -130,7 +132,7 @@ func TestRestApiService(t *testing.T) {
 		return restapi_server.NewRestApiService(nil, nil, nil, apirepo.NewCompanyRepo(db), nil)
 	}
 
-	t.Run("Companies returns empty if keyword is longer than 20 characters", func(t *testing.T) {
+	t.Run("Companies rejects keyword longer than 20 characters with InvalidArgument", func(t *testing.T) {
 		// given — 이름이 21글자인 회사가 있다
 		restApiService := registerLongNamedCompany(t)
 		keyword := longCompanyName
@@ -139,9 +141,10 @@ func TestRestApiService(t *testing.T) {
 		// when
 		res, err := restApiService.Companies(context.Background(), &restapi_grpc.CompaniesRequest{PrefixKeyword: keyword, Limit: 5})
 
-		// then — 이름이 일치해도 상한에서 막혀 빈 응답
-		require.NoError(t, err)
-		require.Empty(t, res.Companies)
+		// then — 이름이 일치해도 상한에서 InvalidArgument 로 거부된다
+		require.Error(t, err)
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+		require.Nil(t, res)
 	})
 
 	t.Run("Companies returns companies if keyword is exactly 20 characters", func(t *testing.T) {

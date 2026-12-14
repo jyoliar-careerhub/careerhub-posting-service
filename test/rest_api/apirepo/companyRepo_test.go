@@ -117,6 +117,34 @@ func TestCompanyRepo(t *testing.T) {
 			CompanyLogo: "https://www.gogule2.com/logo.jpg",
 			CreatedAt:   time.Now().Unix(),
 		},
+		// 정규식 특수문자가 든 이름 — 검색어가 글자 그대로 다뤄지는지 가른다 (ops-workflow#186)
+		{
+			Site:          "jumpit",
+			CompanyId:     "jumpit_company_dot",
+			Name:          "a.b",
+			CompanyImages: []string{},
+			Description:   "name with a regex metacharacter",
+			CompanyLogo:   "https://www.ab.com/logo.jpg",
+			CreatedAt:     time.Now().Unix(),
+		},
+		{
+			Site:          "jumpit",
+			CompanyId:     "jumpit_company_x",
+			Name:          "axb",
+			CompanyImages: []string{},
+			Description:   "matches a.b only as a regex",
+			CompanyLogo:   "https://www.axb.com/logo.jpg",
+			CreatedAt:     time.Now().Unix(),
+		},
+		{
+			Site:          "jumpit",
+			CompanyId:     "jumpit_company_paren",
+			Name:          "foo(bar)",
+			CompanyImages: []string{},
+			Description:   "name with a parenthesis",
+			CompanyLogo:   "https://www.foobar.com/logo.jpg",
+			CreatedAt:     time.Now().Unix(),
+		},
 	}
 
 	t.Run("return companies if keyword not matched", func(t *testing.T) {
@@ -215,5 +243,97 @@ func TestCompanyRepo(t *testing.T) {
 		require.Equal(t, "jumpit_company1", companies[0].SiteCompanies[0].CompanyId)
 		require.Equal(t, "wanted", companies[0].SiteCompanies[1].Site)
 		require.Equal(t, "wanted_company1", companies[0].SiteCompanies[1].CompanyId)
+	})
+
+	// 검색어는 정규식이 아니라 글자 그대로다 (ops-workflow#186)
+	registerSampleCompanies := func(t *testing.T) apirepo.CompanyRepo {
+		mainCtx := context.TODO()
+		db := tinit.InitDB(t)
+		providerCompanySvc := rpcService.NewCompanyService(rpcRepo.NewCompanyRepo(db))
+
+		for _, company := range sampleCompanies {
+			isRegistered, err := providerCompanySvc.RegisterCompany(mainCtx, company)
+			require.NoError(t, err)
+			require.True(t, isRegistered)
+		}
+
+		return apirepo.NewCompanyRepo(db)
+	}
+
+	defaultNames := func(companies []*apirepo.CompanySummary) []string {
+		names := make([]string, 0, len(companies))
+		for _, company := range companies {
+			names = append(names, company.DefaultName)
+		}
+		return names
+	}
+
+	t.Run("return no companies if keyword is regex pattern", func(t *testing.T) {
+		// given — 정규식 h.*d 로는 helloWorld 가 일치하지만, 그 글자열을 이름에 담은 회사는 없다
+		mainCtx := context.TODO()
+		companyRepo := registerSampleCompanies(t)
+
+		// when
+		companies, err := companyRepo.FindByPrefixCompanyName(mainCtx, "h.*d", 100)
+
+		// then — helloWorld 를 찾지 않는다
+		require.NoError(t, err)
+		require.Empty(t, companies)
+	})
+
+	t.Run("return only literally matched companies if keyword has regex metacharacter", func(t *testing.T) {
+		// given — a.b 와, 정규식 a.b 로만 일치하는 axb 가 있다
+		mainCtx := context.TODO()
+		companyRepo := registerSampleCompanies(t)
+
+		// when
+		companies, err := companyRepo.FindByPrefixCompanyName(mainCtx, "a.b", 100)
+
+		// then — a.b 하나만, axb 는 없다
+		require.NoError(t, err)
+		require.Equal(t, []string{"a.b"}, defaultNames(companies))
+	})
+
+	t.Run("return no error if keyword is invalid regex", func(t *testing.T) {
+		for _, keyword := range []string{"[", "*", `\`} {
+			t.Run(keyword, func(t *testing.T) {
+				// given — 어느 이름에도 이 글자가 없다
+				mainCtx := context.TODO()
+				companyRepo := registerSampleCompanies(t)
+
+				// when
+				companies, err := companyRepo.FindByPrefixCompanyName(mainCtx, keyword, 100)
+
+				// then — 오류 없이 빈 목록
+				require.NoError(t, err)
+				require.Empty(t, companies)
+			})
+		}
+	})
+
+	t.Run("return companies containing keyword if keyword is invalid regex", func(t *testing.T) {
+		// given — 이름에 ( 가 든 foo(bar) 가 있다
+		mainCtx := context.TODO()
+		companyRepo := registerSampleCompanies(t)
+
+		// when
+		companies, err := companyRepo.FindByPrefixCompanyName(mainCtx, "(", 100)
+
+		// then — 오류 없이 foo(bar) 하나
+		require.NoError(t, err)
+		require.Equal(t, []string{"foo(bar)"}, defaultNames(companies))
+	})
+
+	t.Run("match keyword with regex metacharacter case-insensitively", func(t *testing.T) {
+		// given — 소문자 이름 a.b 와 axb 가 있다
+		mainCtx := context.TODO()
+		companyRepo := registerSampleCompanies(t)
+
+		// when
+		companies, err := companyRepo.FindByPrefixCompanyName(mainCtx, "A.B", 100)
+
+		// then — 대문자 검색어가 a.b 하나를 찾는다
+		require.NoError(t, err)
+		require.Equal(t, []string{"a.b"}, defaultNames(companies))
 	})
 }

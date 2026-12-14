@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jae2274/goutils/ptr"
 	provider_grpc "github.com/jyoliar-careerhub/careerhub-posting-service/api/provider"
@@ -15,6 +16,8 @@ import (
 	"github.com/jyoliar-careerhub/careerhub-posting-service/test/testutils"
 	"github.com/jyoliar-careerhub/careerhub-posting-service/test/tinit"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -111,5 +114,52 @@ func TestRestApiService(t *testing.T) {
 		require.Equal(t, savedCompany.CompanyUrl, res.Detail.CompanyUrl)
 		require.Equal(t, savedCompany.CompanyLogo, res.Detail.CompanyLogo)
 		require.Equal(t, savedPosting.MainContent.Title, res.Detail.Title)
+	})
+
+	// 검색어 길이 상한 20글자 — 바이트가 아니라 글자 수 (ops-workflow#186)
+	const longCompanyName = "가나다라마바사아자차카타파하거너더러머버서" // 21글자
+
+	registerLongNamedCompany := func(t *testing.T) *restapi_server.RestApiService {
+		db := tinit.InitDB(t)
+		_, err := rpcService.NewCompanyService(rpcRepo.NewCompanyRepo(db)).RegisterCompany(context.Background(), &provider_grpc.Company{
+			Site:        "jumpit",
+			CompanyId:   "jumpit_long_name",
+			Name:        longCompanyName,
+			Description: "company with a 21-character name",
+			CreatedAt:   time.Now().Unix(),
+		})
+		require.NoError(t, err)
+		return restapi_server.NewRestApiService(nil, nil, nil, apirepo.NewCompanyRepo(db), nil)
+	}
+
+	t.Run("Companies rejects keyword longer than 20 characters with InvalidArgument", func(t *testing.T) {
+		// given — 이름이 21글자인 회사가 있다
+		restApiService := registerLongNamedCompany(t)
+		keyword := longCompanyName
+		require.Equal(t, 21, utf8.RuneCountInString(keyword))
+
+		// when
+		res, err := restApiService.Companies(context.Background(), &restapi_grpc.CompaniesRequest{PrefixKeyword: keyword, Limit: 5})
+
+		// then — 이름이 일치해도 상한에서 InvalidArgument 로 거부된다
+		require.Error(t, err)
+		require.Equal(t, codes.InvalidArgument, status.Code(err))
+		require.Nil(t, res)
+	})
+
+	t.Run("Companies returns companies if keyword is exactly 20 characters", func(t *testing.T) {
+		// given — 이름이 21글자인 회사가 있고, 검색어는 그 앞 20글자(60바이트)다
+		restApiService := registerLongNamedCompany(t)
+		keyword := string([]rune(longCompanyName)[:20])
+		require.Equal(t, 20, utf8.RuneCountInString(keyword))
+		require.Greater(t, len(keyword), 20)
+
+		// when
+		res, err := restApiService.Companies(context.Background(), &restapi_grpc.CompaniesRequest{PrefixKeyword: keyword, Limit: 5})
+
+		// then — 그 회사 하나
+		require.NoError(t, err)
+		require.Len(t, res.Companies, 1)
+		require.Equal(t, longCompanyName, res.Companies[0].DefaultName)
 	})
 }

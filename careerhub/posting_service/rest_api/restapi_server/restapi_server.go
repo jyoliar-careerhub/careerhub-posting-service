@@ -3,6 +3,7 @@ package restapi_server
 import (
 	"context"
 	"fmt"
+	"unicode/utf8"
 
 	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/common/domain/site"
 	"github.com/jyoliar-careerhub/careerhub-posting-service/careerhub/posting_service/rest_api/apirepo"
@@ -10,6 +11,8 @@ import (
 	"github.com/jae2274/goutils/cchan/async"
 	"github.com/jae2274/goutils/llog"
 	"github.com/jae2274/goutils/optional"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -196,7 +199,14 @@ func (service *RestApiService) JobPostingsById(ctx context.Context, in *restapi_
 	return &restapi_grpc.JobPostingsResponse{JobPostings: jobPostingRes}, nil
 }
 
+// maxCompanyKeywordLength 는 회사 검색어 길이 상한 — 바이트가 아니라 글자 수.
+const maxCompanyKeywordLength = 20
+
 func (service *RestApiService) Companies(ctx context.Context, req *restapi_grpc.CompaniesRequest) (*restapi_grpc.CompaniesResponse, error) {
+	if utf8.RuneCountInString(req.PrefixKeyword) > maxCompanyKeywordLength {
+		return nil, status.Errorf(codes.InvalidArgument, "prefix keyword must be at most %d characters", maxCompanyKeywordLength)
+	}
+
 	companies, err := service.companyRepo.FindByPrefixCompanyName(ctx, req.PrefixKeyword, req.Limit)
 	if err != nil {
 		return nil, err

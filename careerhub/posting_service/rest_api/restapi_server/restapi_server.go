@@ -11,6 +11,8 @@ import (
 	"github.com/jae2274/goutils/cchan/async"
 	"github.com/jae2274/goutils/llog"
 	"github.com/jae2274/goutils/optional"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -202,7 +204,7 @@ const maxCompanyKeywordLength = 20
 
 func (service *RestApiService) Companies(ctx context.Context, req *restapi_grpc.CompaniesRequest) (*restapi_grpc.CompaniesResponse, error) {
 	if utf8.RuneCountInString(req.PrefixKeyword) > maxCompanyKeywordLength {
-		return &restapi_grpc.CompaniesResponse{}, nil
+		return nil, status.Errorf(codes.InvalidArgument, "prefix keyword must be at most %d characters", maxCompanyKeywordLength)
 	}
 
 	companies, err := service.companyRepo.FindByPrefixCompanyName(ctx, req.PrefixKeyword, req.Limit)
